@@ -32,7 +32,8 @@ Screenshots were taken from a running instance populated with sample events.
 **Dashboard**
 
 <img width="1901" height="913" alt="Screenshot (509)" src="https://github.com/user-attachments/assets/1f84da95-0820-4e05-8bb6-a15c778174eb" />
-<img width="1920" height="752" alt="Screenshot (510)" src="https://github.com/user-attachments/assets/3b64a3eb-a005-4197-8119-a910e222fa66" />
+<img width="1880" height="752" alt="Screenshot (510)" src="https://github.com/user-attachments/assets/0f7d98bd-7ef5-48f1-8114-2946f07357af" />
+
 
 
 
@@ -41,7 +42,6 @@ Screenshots were taken from a running instance populated with sample events.
 
 <img width="747" height="1080" alt="Screenshot (434)" src="https://github.com/user-attachments/assets/28f01173-62f7-452b-b6f9-193555f86b82" />
 
-<img width="1920" height="1080" alt="Screenshot (433)" src="https://github.com/user-attachments/assets/0b164df1-4052-4aeb-a96e-cb15afd63073" />
 
 
 **Log connectors**
