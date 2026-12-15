@@ -41,6 +41,8 @@ Screenshots were taken from a running instance populated with sample events.
 **SOC ticket & Response Submission**
 
 <img width="747" height="1080" alt="Screenshot (434)" src="https://github.com/user-attachments/assets/28f01173-62f7-452b-b6f9-193555f86b82" />
+<img width="702" height="1080" alt="Screenshot (515)" src="https://github.com/user-attachments/assets/736f66ce-2dd2-48e3-a61c-14bef3f64384" />
+
 
 
 
