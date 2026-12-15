@@ -14,22 +14,27 @@ SentinelSOC is a lightweight **Security Operations Center (SOC) simulator** buil
 Screenshots were taken from a running instance populated with sample events.
 
 **Login**
-<img width="1920" height="1080" alt="Screenshot (423)" src="https://github.com/user-attachments/assets/d5d4da62-6bd8-4bf3-b285-2819bacf98e4" />
+<img width="1920" height="1080" alt="Screenshot (514)" src="https://github.com/user-attachments/assets/3fa28449-5bfb-4e8f-9690-bcf9dc59be6c" />
+ 
 
 **Register** 
-<img width="1920" height="1080" alt="Screenshot (424)" src="https://github.com/user-attachments/assets/b9fc3efe-9de8-44cc-8d21-9bdf650bad78" />
+<img width="1920" height="1080" alt="Screenshot (513)" src="https://github.com/user-attachments/assets/e4ac2621-4f09-4848-98b0-50e23fb88b7d" />
+ 
 
 
 **Add Security Event**
 
-<img width="1920" height="1024" alt="Screenshot (425)" src="https://github.com/user-attachments/assets/ee075521-0b22-48b0-b40d-f8159e74bf3f" />
-<img width="1920" height="1080" alt="Screenshot (426)" src="https://github.com/user-attachments/assets/5ef97aa3-236b-444f-9eaa-792aaa271a58" />
+<img width="1901" height="1080" alt="Screenshot (508)" src="https://github.com/user-attachments/assets/5cca1bb9-d3c5-4f71-aa1c-615ef84cc550" />
+
 
 
 
 **Dashboard**
 
-<img width="1920" height="696" alt="Screenshot (430)" src="https://github.com/user-attachments/assets/1121f3c2-83dd-4478-8e01-c2c13b28ce50" />
+<img width="1901" height="913" alt="Screenshot (509)" src="https://github.com/user-attachments/assets/1f84da95-0820-4e05-8bb6-a15c778174eb" />
+<img width="1920" height="752" alt="Screenshot (510)" src="https://github.com/user-attachments/assets/3b64a3eb-a005-4197-8119-a910e222fa66" />
+
+
 
 
 **Security events and log analyzer**
@@ -50,11 +55,10 @@ Screenshots were taken from a running instance populated with sample events.
 
 
 **Log connectors**
+<img width="1920" height="743" alt="Screenshot (511)" src="https://github.com/user-attachments/assets/ef9dd07a-b7f1-4442-ae7e-d5c8c6387521" />
+<img width="1920" height="556" alt="Screenshot (512)" src="https://github.com/user-attachments/assets/26acb489-2d5e-43b8-ae3f-f730c21dcbaa" />
 
-<img width="1920" height="1024" alt="Screenshot (427)" src="https://github.com/user-attachments/assets/eb6dbc3f-6d74-4f30-9770-3fa880059b91" />
 
-
-<img width="1920" height="1080" alt="Screenshot (429)" src="https://github.com/user-attachments/assets/18c191c9-bd0c-4823-8080-e146bfe60e3d" />
 
 
 ## Features
