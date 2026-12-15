@@ -37,16 +37,6 @@ Screenshots were taken from a running instance populated with sample events.
 
 
 
-**Security events and log analyzer**
-
-<img width="1920" height="879" alt="Screenshot (431)" src="https://github.com/user-attachments/assets/bfdfda79-45f7-405c-93d7-ac95e6380bad" />
-
-
-**IOC tracker and IOC intelligence**
-
-<img width="1920" height="964" alt="Screenshot (432)" src="https://github.com/user-attachments/assets/f00da125-76b2-428c-b1fc-5f59f2a5d0a9" />
-
-
 **SOC ticket & Response Submission**
 
 <img width="747" height="1080" alt="Screenshot (434)" src="https://github.com/user-attachments/assets/28f01173-62f7-452b-b6f9-193555f86b82" />
