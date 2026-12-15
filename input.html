@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Submit event | SentinelSOC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="sidebar-brand" href="/dashboard"><svg class="brand-mark" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2.8 19.5 6v5.6c0 4.5-3.1 8.2-7.5 9.6C7.6 19.8 4.5 16.1 4.5 11.6V6L12 2.8Z"/><path d="M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4"/></svg><span>SentinelSOC</span></a>
+    <nav class="sidebar-nav" aria-label="Primary">
+      <div class="nav-group-title">Monitor</div>
+      <a href="/dashboard" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1"/><rect x="13.5" y="3.5" width="7" height="5" rx="1"/><rect x="13.5" y="11.5" width="7" height="9" rx="1"/><rect x="3.5" y="14.5" width="7" height="6" rx="1"/></svg><span>Dashboard</span></a>
+      <a href="/input" class="nav-link is-active" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span>Submit event</span></a>
+      <div class="nav-group-title">Sources</div>
+      <a href="/connectors" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8zM12 17v4"/></svg><span>Log connectors</span></a>
+    </nav>
+    <div class="sidebar-foot"><a href="/logout" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg><span>Sign out</span></a></div>
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>Submit security event</h1>
+        <p>Normalize, extract indicators, store and run detection on a raw event</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="engine-status">Pipeline online</span>
+        <a href="/dashboard" class="btn btn-secondary">View dashboard</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="input-layout">
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Event details</h2>
+            <span class="meta">Fields marked <span class="required" style="color: var(--color-danger)">*</span> are required</span>
+          </div>
+
+          <div class="panel-body">
+
+            <form id="eventForm" autocomplete="off" novalidate>
+              <div class="form-grid">
+
+                <div class="field">
+            <label for="event_type">Event type<span class="required">*</span></label>
+            <select id="event_type" name="event_type" autocomplete="off" required>
+              <option value="">Select event type</option>
+              <option value="login">Normal Login</option>
+              <option value="failed_login">Failed Login</option>
+              <option value="suspicious_login">Suspicious Login</option>
+              <option value="port_scan">Port Scan</option>
+              <option value="network_scan">Network Scan</option>
+              <option value="malware">Malware</option>
+              <option value="ransomware">Ransomware</option>
+            </select>
+            <div class="hint">Used by the Log Analyzer and Detection Engine.</div>
+          </div>
+
+                <div class="field">
+            <label for="source_ip">Source IP<span class="required">*</span></label>
+            <input type="text" id="source_ip" autocomplete="off" placeholder="192.168.1.100" required>
+            <div class="hint">Valid IPv4 or IPv6 address.</div>
+          </div>
+
+                <div class="field">
+            <label for="username">Username<span class="required">*</span></label>
+            <input type="text" id="username" placeholder="admin" required>
+            <div class="hint">Account involved in the event.</div>
+          </div>
+
+                <div class="field">
+            <label for="destination_port">Destination port<span class="required">*</span></label>
+            <input type="number" id="destination_port" min="1" max="65535" placeholder="22" required>
+            <div class="hint">Valid range: 1–65535.</div>
+          </div>
+
+                <div class="field">
+            <label for="status">Status<span class="required">*</span></label>
+            <select id="status" name="status" autocomplete="off" required>
+              <option value="">Select status</option>
+              <option value="success">Success</option>
+              <option value="failed">Failed</option>
+              <option value="suspicious">Suspicious</option>
+              <option value="blocked">Blocked</option>
+              <option value="malicious">Malicious</option>
+            </select>
+            <div class="hint">Used by the Log Analyzer and Detection Engine.</div>
+          </div>
+
+                <div class="field">
+            <label for="timestamp">Timestamp</label>
+            <input type="datetime-local" id="timestamp">
+            <div class="hint">Leave empty to use the current UTC time.</div>
+          </div>
+
+                <div class="field full">
+                  <label for="message">Security log / message<span class="required">*</span></label>
+                  <textarea id="message" placeholder="Failed login attempt for user admin from 192.168.1.100 port 22" required></textarea>
+                  <div class="hint">
+                    The Log Analyzer scans this for IPs, usernames, ports and suspicious keywords.
+                    The IOC Tracker scans it for IPs, domains, URLs, emails and hashes.
+                  </div>
+                  <div class="preview">
+                    <div class="preview-title">IOC preview</div>
+                    <div id="iocPreview">Type a log message to preview possible IOCs.</div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="submitButton" class="btn">Analyze security event</button>
+                <button type="button" class="btn btn-secondary clear-btn" id="clearButton">Clear</button>
+              </div>
+            </form>
+
+            <div id="result" class="result"></div>
+
+          </div>
+        </section>
+
+        <div class="rail">
+
+          <section class="panel">
+            <div class="panel-head"><h2>What happens next</h2></div>
+            <ol class="pipeline">
+              <li><strong>Security event</strong><span>Your submission</span></li>
+              <li><strong>Log Analyzer</strong><span>Normalize and extract</span></li>
+              <li><strong>IOC Tracker</strong><span>IP, URL and hash indicators</span></li>
+              <li><strong>Detection Engine</strong><span>Alert generation</span></li>
+              <li><strong>SOC ticket</strong><span>Incident tracking</span></li>
+            </ol>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Sample payload</h2></div>
+            <dl class="sample">
+              <div><dt>Event type</dt><dd>failed_login</dd></div>
+              <div><dt>Source IP</dt><dd>192.168.1.100</dd></div>
+              <div><dt>Username</dt><dd>admin</dd></div>
+              <div><dt>Destination port</dt><dd>22</dd></div>
+              <div><dt>Status</dt><dd>failed</dd></div>
+              <div><dt>Message</dt><dd>Failed login attempt for user admin from 192.168.1.100 port 22 connecting to malicious-example.com</dd></div>
+            </dl>
+            <p class="sample-foot">
+              This example exercises both Log Analyzer extraction and IOC Tracker detection in one pass.
+            </p>
+          </section>
+
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<script>
+    /* =========================================================
+       HELPERS
+    ========================================================= */
+
+    function escapeHTML(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+
+    /* =========================================================
+       IOC PREVIEW
+    ========================================================= */
+
+    function detectIOCPreview(text) {
+        const iocs = [];
+
+        if (!text) {
+            return [];
+        }
+
+        const ipRegex = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+
+        const ips = text.match(ipRegex) || [];
+
+        ips.forEach(ip => {
+            iocs.push({
+                type: "IP",
+                value: ip
+            });
+        });
+
+
+        const urlRegex = /\bhttps?:\/\/[^\s<>'"]+/gi;
+
+        const urls = text.match(urlRegex) || [];
+
+        urls.forEach(url => {
+            url = url.replace(/[.,;:!?)}\]]+$/, "");
+
+            iocs.push({
+                type: "URL",
+                value: url
+            });
+        });
+
+
+        const emailRegex =
+            /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+
+        const emails = text.match(emailRegex) || [];
+
+        emails.forEach(email => {
+            iocs.push({
+                type: "EMAIL",
+                value: email
+            });
+        });
+
+
+        const domainRegex =
+            /\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}\b/g;
+
+        const domains = text.match(domainRegex) || [];
+
+        domains.forEach(domain => {
+            const lower = domain.toLowerCase();
+
+            if (!lower.includes("@") && !ips.includes(domain)) {
+                iocs.push({
+                    type: "DOMAIN",
+                    value: domain
+                });
+            }
+        });
+
+
+        const md5Regex = /\b[a-fA-F0-9]{32}\b/g;
+
+        const md5s = text.match(md5Regex) || [];
+
+        md5s.forEach(hash => {
+            iocs.push({
+                type: "MD5",
+                value: hash.toLowerCase()
+            });
+        });
+
+
+        const sha1Regex = /\b[a-fA-F0-9]{40}\b/g;
+
+        const sha1s = text.match(sha1Regex) || [];
+
+        sha1s.forEach(hash => {
+            iocs.push({
+                type: "SHA1",
+                value: hash.toLowerCase()
+            });
+        });
+
+
+        const sha256Regex = /\b[a-fA-F0-9]{64}\b/g;
+
+        const sha256s = text.match(sha256Regex) || [];
+
+        sha256s.forEach(hash => {
+            iocs.push({
+                type: "SHA256",
+                value: hash.toLowerCase()
+            });
+        });
+
+
+        const unique = [];
+        const seen = new Set();
+
+        iocs.forEach(ioc => {
+
+            const key =
+                `${ioc.type}:${ioc.value.toLowerCase()}`;
+
+            if (!seen.has(key)) {
+                seen.add(key);
+                unique.push(ioc);
+            }
+
+        });
+
+        return unique;
+    }
+
+
+    /* =========================================================
+       UPDATE IOC PREVIEW
+    ========================================================= */
+
+    function updateIOCPreview() {
+
+        const message =
+            document.getElementById("message").value;
+
+        const preview =
+            document.getElementById("iocPreview");
+
+        const iocs =
+            detectIOCPreview(message);
+
+        if (!message.trim()) {
+
+            preview.innerHTML =
+                "Type a log message to preview possible IOCs.";
+
+            return;
+        }
+
+        if (iocs.length === 0) {
+
+            preview.innerHTML =
+                '<span class="no-ioc">No supported IOC detected in message yet.</span>';
+
+            return;
+        }
+
+        preview.innerHTML = iocs
+            .map(ioc =>
+                `<span class="ioc-tag ioc-${ioc.type.toLowerCase()}">` +
+                `${escapeHTML(ioc.type)}: ${escapeHTML(ioc.value)}` +
+                `</span>`
+            )
+            .join("");
+    }
+
+
+    document
+        .getElementById("message")
+        .addEventListener("input", updateIOCPreview);
+
+
+    /* =========================================================
+       FORM RESET / BROWSER RESTORE PROTECTION
+    ========================================================= */
+
+    function resetEventForm() {
+        const form = document.getElementById("eventForm");
+        const preview = document.getElementById("iocPreview");
+        const result = document.getElementById("result");
+
+        if (form) {
+            form.reset();
+
+            // Explicitly clear every user-editable control so that
+            // browser form restoration/autofill cannot repopulate it.
+            form.querySelectorAll("input, select, textarea").forEach(field => {
+                if (field.type === "checkbox" || field.type === "radio") {
+                    field.checked = false;
+                } else {
+                    field.value = "";
+                }
+            });
+        }
+
+        if (preview) {
+            preview.innerHTML =
+                "Type a log message to preview possible IOCs.";
+        }
+
+        if (result) {
+            result.className = "result";
+            result.style.display = "none";
+            result.innerHTML = "";
+        }
+    }
+
+    // Prevent the browser from restoring the previous form state
+    // when the page is opened/reloaded/back-navigated.
+    window.addEventListener("pageshow", function () {
+        resetEventForm();
+    });
+
+    window.addEventListener("load", function () {
+        resetEventForm();
+    });
+
+
+    /* =========================================================
+       CLEAR FORM
+    ========================================================= */
+
+    document
+        .getElementById("clearButton")
+        .addEventListener("click", function () {
+
+            resetEventForm();
+        });
+
+
+    /* =========================================================
+       SUBMIT EVENT
+    ========================================================= */
+
+    document
+        .getElementById("eventForm")
+        .addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const result =
+                document.getElementById("result");
+
+            const submitButton =
+                document.getElementById("submitButton");
+
+            result.className = "result processing";
+            result.style.display = "block";
+
+            result.innerHTML = `
+                <div class="result-title">
+                    Processing security event
+                </div>
+
+                <div class="result-line">
+                    Running Log Analyzer...
+                </div>
+
+                <div class="result-line">
+                    Extracting IOCs...
+                </div>
+
+                <div class="result-line">
+                    Running Detection Engine...
+                </div>
+
+                <div class="result-line">
+                    Creating SOC ticket if an alert is detected...
+                </div>
+            `;
+
+            submitButton.disabled = true;
+
+
+            const timestampInput =
+                document.getElementById("timestamp").value;
+
+            let timestamp;
+
+            if (timestampInput) {
+                timestamp =
+                    new Date(timestampInput).toISOString();
+            }
+
+
+            const data = {
+
+                event_type:
+                    document.getElementById("event_type").value,
+
+                source_ip:
+                    document
+                        .getElementById("source_ip")
+                        .value
+                        .trim(),
+
+                username:
+                    document
+                        .getElementById("username")
+                        .value
+                        .trim(),
+
+                destination_port:
+                    document
+                        .getElementById("destination_port")
+                        .value,
+
+                status:
+                    document.getElementById("status").value,
+
+                message:
+                    document
+                        .getElementById("message")
+                        .value
+                        .trim()
+            };
+
+
+            if (timestamp) {
+                data.timestamp = timestamp;
+            }
+
+
+            try {
+
+                const csrfElement =
+                    document.querySelector(
+                        'meta[name="csrf-token"]'
+                    );
+
+                if (!csrfElement) {
+                    throw new Error(
+                        "CSRF token was not found. Please refresh the page."
+                    );
+                }
+
+                const csrfToken =
+                    csrfElement.getAttribute("content");
+
+
+                const response =
+                    await fetch("/api/events", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrfToken
+                        },
+
+                        body: JSON.stringify(data)
+                    });
+
+
+                let responseData = {};
+
+                try {
+                    responseData =
+                        await response.json();
+                } catch {
+                    responseData = {};
+                }
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        responseData.error ||
+                        responseData.message ||
+                        "Failed to process security event"
+                    );
+                }
+
+
+                const iocCount =
+                    responseData.ioc_count || 0;
+
+                const detected =
+                    responseData.detected === true;
+
+
+                let alertHTML =
+                    "No detection alert generated.";
+
+
+                if (detected) {
+
+                    const alert =
+                        responseData.alert || {};
+
+                    alertHTML = `
+
+                        <div class="result-line">
+
+                            Alert generated:
+
+                            <strong>
+                                ${escapeHTML(
+                                    alert.title ||
+                                    "Security Alert"
+                                )}
+                            </strong>
+
+                        </div>
+
+                        <div class="result-line">
+
+                            Severity:
+
+                            <strong>
+                                ${escapeHTML(
+                                    alert.severity ||
+                                    "UNKNOWN"
+                                )}
+                            </strong>
+
+                        </div>
+
+                        <div class="result-line">
+
+                            Rule:
+
+                            ${escapeHTML(
+                                alert.rule_name || "-"
+                            )}
+
+                        </div>
+                    `;
+                }
+
+
+                const ticket =
+                    responseData.ticket || null;
+
+                let ticketHTML = "";
+
+
+                if (ticket) {
+
+                    const priority =
+                        String(
+                            ticket.priority || "P4"
+                        ).toUpperCase();
+
+                    const priorityClass =
+                        "priority-" +
+                        priority.toLowerCase();
+
+
+                    ticketHTML = `
+
+                        <div class="ticket-card">
+
+                            <div class="ticket-title">
+                                SOC ticket generated
+                            </div>
+
+                            <div class="ticket-grid">
+
+                                <div class="ticket-item">
+
+                                    Ticket ID:
+
+                                    <strong class="ticket-id">
+                                        ${escapeHTML(
+                                            ticket.ticket_id ||
+                                            responseData.ticket_id ||
+                                            "-"
+                                        )}
+                                    </strong>
+
+                                </div>
+
+                                <div class="ticket-item">
+
+                                    Status:
+
+                                    <strong>
+                                        ${escapeHTML(
+                                            ticket.status ||
+                                            "OPEN"
+                                        )}
+                                    </strong>
+
+                                </div>
+
+                                <div class="ticket-item">
+
+                                    Priority:
+
+                                    <strong class="${priorityClass}">
+                                        ${escapeHTML(priority)}
+                                    </strong>
+
+                                </div>
+
+                                <div class="ticket-item">
+
+                                    Assignee:
+
+                                    <strong>
+                                        ${escapeHTML(
+                                            ticket.assignee ||
+                                            "SOC Analyst"
+                                        )}
+                                    </strong>
+
+                                </div>
+
+                                <div class="ticket-item">
+
+                                    Source IP:
+
+                                    <strong>
+                                        ${escapeHTML(
+                                            ticket.source_ip ||
+                                            data.source_ip ||
+                                            "-"
+                                        )}
+                                    </strong>
+
+                                </div>
+
+                                <div class="ticket-item">
+
+                                    MITRE ID:
+
+                                    <strong>
+                                        ${escapeHTML(
+                                            ticket.mitre_id ||
+                                            "-"
+                                        )}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    `;
+                }
+
+
+                result.className =
+                    "result success";
+
+                result.innerHTML = `
+
+                    <div class="result-title">
+                        Security event processed successfully
+                    </div>
+
+                    <div class="result-line">
+
+                        Event ID:
+
+                        <strong>
+                            ${escapeHTML(
+                                responseData.event_id || "-"
+                            )}
+                        </strong>
+
+                    </div>
+
+                    <div class="result-line">
+
+                        IOCs extracted:
+
+                        <strong>
+                            ${iocCount}
+                        </strong>
+
+                    </div>
+
+                    ${alertHTML}
+
+                    ${ticketHTML}
+
+                    <div class="result-line">
+
+                        ${
+                            ticket
+                                ? "Ticket created successfully. "
+                                : ""
+                        }
+
+                        Redirecting to dashboard...
+
+                    </div>
+                `;
+
+
+                // Clear all submitted values before leaving the page.
+                resetEventForm();
+
+                setTimeout(function () {
+                    window.location.replace("/dashboard");
+                }, 1800);
+
+
+            } catch (error) {
+
+                result.className =
+                    "result error";
+
+                result.style.display = "block";
+
+                result.innerHTML = `
+
+                    <div class="result-title">
+                        Event processing failed
+                    </div>
+
+                    <div class="result-line">
+                        ${escapeHTML(error.message)}
+                    </div>
+
+                `;
+
+                submitButton.disabled = false;
+            }
+
+        });
+
+
+    updateIOCPreview();
+
+</script>
+
+</body>
+</html>

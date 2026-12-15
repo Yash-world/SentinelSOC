@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | SentinelSOC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+<div class="auth">
+
+  <aside class="auth-aside">
+    <div class="auth-brand"><svg class="brand-mark" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2.8 19.5 6v5.6c0 4.5-3.1 8.2-7.5 9.6C7.6 19.8 4.5 16.1 4.5 11.6V6L12 2.8Z"/><path d="M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4"/></svg><span>SentinelSOC</span></div>
+
+    <div class="auth-pitch">
+      <h1>One console for events, alerts and incidents.</h1>
+      <p>
+        Monitor security events, detect threats, track indicators of
+        compromise and manage SOC incidents from one secure dashboard.
+      </p>
+    </div>
+
+    <ul class="auth-capabilities">
+      <li>Real-time security event monitoring</li>
+      <li>IOC detection and threat intelligence</li>
+      <li>Automated security alert analysis</li>
+      <li>SOC incident and ticket management</li>
+    </ul>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+
+      <h2>Sign in</h2>
+      <p class="lead">Access your SentinelSOC security operations center.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="notice notice-{{ category }}" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login_user') }}" class="auth-form">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" minlength="8" required>
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-block">Sign in</button>
+      </form>
+
+      <p class="auth-alt">
+        New to SentinelSOC?
+        <a href="{{ url_for('auth.register') }}">Create an account</a>
+      </p>
+
+      <p class="auth-note">
+        Your security events are private and isolated from other users.
+      </p>
+
+    </div>
+  </main>
+
+</div>
+
+<script>
+
+    const passwordInput =
+        document.getElementById("password");
+
+    const passwordToggle =
+        document.getElementById("passwordToggle");
+
+
+    if (passwordInput && passwordToggle) {
+
+        passwordToggle.addEventListener(
+            "click",
+            function () {
+
+                if (passwordInput.type === "password") {
+
+                    passwordInput.type = "text";
+
+                    passwordToggle.textContent = "Hide";
+
+                    passwordToggle.setAttribute(
+                        "aria-label",
+                        "Hide password"
+                    );
+
+                } else {
+
+                    passwordInput.type = "password";
+
+                    passwordToggle.textContent = "Show";
+
+                    passwordToggle.setAttribute(
+                        "aria-label",
+                        "Show password"
+                    );
+
+                }
+
+            }
+        );
+
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create account | SentinelSOC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+<div class="auth">
+
+  <aside class="auth-aside">
+    <div class="auth-brand"><svg class="brand-mark" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2.8 19.5 6v5.6c0 4.5-3.1 8.2-7.5 9.6C7.6 19.8 4.5 16.1 4.5 11.6V6L12 2.8Z"/><path d="M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4"/></svg><span>SentinelSOC</span></div>
+
+    <div class="auth-pitch">
+      <h1>Set up your security operations center.</h1>
+      <p>
+        Create your personal SOC account and monitor security events,
+        alerts, IOCs, logs and incident tickets from one centralized
+        dashboard.
+      </p>
+    </div>
+
+    <ul class="auth-capabilities">
+      <li>Personal security dashboard</li>
+      <li>Security event monitoring</li>
+      <li>IOC &amp; threat intelligence tracking</li>
+      <li>Incident ticket management</li>
+    </ul>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+
+      <h2>Create account</h2>
+      <p class="lead">Set up your SentinelSOC security account.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="notice notice-error" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.register_user') }}" autocomplete="off" class="auth-form">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" placeholder="Create a strong password" minlength="8" autocomplete="new-password" required
+              oninput="checkPasswordStrength()">
+            <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Show or hide password">Show</button>
+          </div>
+        <div class="strength-track"><div class="strength-bar" id="strengthBar"></div></div>
+        <span class="strength-text" id="strengthText">Minimum 8 characters</span>
+        </div>
+
+        <div class="field">
+          <label for="confirm_password">Confirm password</label>
+          <div class="input-wrap">
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" minlength="8" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" onclick="togglePassword('confirm_password', this)" aria-label="Show or hide password">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-block">Create account</button>
+      </form>
+
+      <p class="auth-alt">
+        Already have an account?
+        <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </p>
+
+      <p class="auth-note">
+        Your password is securely hashed before it is stored in the
+        SentinelSOC database.
+      </p>
+
+    </div>
+  </main>
+
+</div>
+
+<script>
+    // ==========================================
+    // SHOW / HIDE PASSWORD
+    // ==========================================
+
+    function togglePassword(inputId, button) {
+        const input = document.getElementById(inputId);
+
+        if (input.type === "password") {
+            input.type = "text";
+            button.textContent = "Hide";
+        } else {
+            input.type = "password";
+            button.textContent = "Show";
+        }
+    }
+
+    // ==========================================
+    // PASSWORD STRENGTH
+    // ==========================================
+
+    function checkPasswordStrength() {
+        const password =
+            document.getElementById("password").value;
+
+        const bar =
+            document.getElementById("strengthBar");
+
+        const text =
+            document.getElementById("strengthText");
+
+        let strength = 0;
+
+        if (password.length >= 8) {
+            strength++;
+        }
+
+        if (/[A-Z]/.test(password)) {
+            strength++;
+        }
+
+        if (/[0-9]/.test(password)) {
+            strength++;
+        }
+
+        if (/[^A-Za-z0-9]/.test(password)) {
+            strength++;
+        }
+
+        if (password.length === 0) {
+
+            bar.style.width = "0%";
+
+            text.textContent =
+                "Minimum 8 characters";
+
+        } else if (strength === 1) {
+
+            bar.style.width = "25%";
+
+            text.textContent =
+                "Weak password";
+
+        } else if (strength === 2) {
+
+            bar.style.width = "50%";
+
+            text.textContent =
+                "Fair password";
+
+        } else if (strength === 3) {
+
+            bar.style.width = "75%";
+
+            text.textContent =
+                "Good password";
+
+        } else {
+
+            bar.style.width = "100%";
+
+            text.textContent =
+                "Strong password";
+        }
+    }
+
+    // ==========================================
+    // CONFIRM PASSWORD VALIDATION
+    // ==========================================
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form =
+            document.querySelector("form");
+
+        const password =
+            document.getElementById("password");
+
+        const confirmPassword =
+            document.getElementById("confirm_password");
+
+        form.addEventListener("submit", function (event) {
+
+            if (password.value !== confirmPassword.value) {
+
+                event.preventDefault();
+
+                alert("Passwords do not match.");
+
+                confirmPassword.focus();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Log connectors | SentinelSOC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/connectors.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="sidebar-brand" href="/dashboard"><svg class="brand-mark" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2.8 19.5 6v5.6c0 4.5-3.1 8.2-7.5 9.6C7.6 19.8 4.5 16.1 4.5 11.6V6L12 2.8Z"/><path d="M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4"/></svg><span>SentinelSOC</span></a>
+    <nav class="sidebar-nav" aria-label="Primary">
+      <div class="nav-group-title">Monitor</div>
+      <a href="/dashboard" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1"/><rect x="13.5" y="3.5" width="7" height="5" rx="1"/><rect x="13.5" y="11.5" width="7" height="9" rx="1"/><rect x="3.5" y="14.5" width="7" height="6" rx="1"/></svg><span>Dashboard</span></a>
+      <a href="/input" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span>Submit event</span></a>
+      <div class="nav-group-title">Sources</div>
+      <a href="/connectors" class="nav-link is-active" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8zM12 17v4"/></svg><span>Log connectors</span></a>
+    </nav>
+    <div class="sidebar-foot"><a href="/logout" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg><span>Sign out</span></a></div>
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>Log sources and connectors</h1>
+        <p>Manage endpoints, credentials and incoming security telemetry</p>
+      </div>
+      <div class="topbar-actions">
+        <a href="/input" class="btn btn-secondary">Manual logs</a>
+        <a href="/dashboard" class="btn btn-secondary">Dashboard</a>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- FLASK FLASH MESSAGES -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="notice {% if category == 'error' %}notice-error{% elif category == 'success' %}notice-success{% endif %}" style="margin-bottom: 0">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <!-- NEW CONNECTOR TOKEN DETAILS -->
+      {% if new_token %}
+      <section class="panel" id="new-connector">
+        <div class="panel-head">
+          <div>
+            <h2>Connector created</h2>
+            <p class="muted small">Save the credential before leaving this page.</p>
+          </div>
+          <span class="badge badge-ok">New credential</span>
+        </div>
+
+        <div class="panel-body">
+
+          <div class="notice notice-warning">
+            The bearer token is a secret credential. It is displayed only once.
+            Refreshing this page will not create another connector or another token.
+          </div>
+
+          <div class="token-box">
+            <h3>Authentication details</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="detail-label">Source ID</div>
+                <div class="detail-value mono" id="source-id">{{ new_token.source_id }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Source name</div>
+                <div class="detail-value">{{ new_token.name }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Source type</div>
+                <div class="detail-value">{{ new_token.source_type | default('Not provided', true) }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Credential status</div>
+                <div class="detail-value"><span class="badge badge-ok">Created</span></div>
+              </div>
+            </div>
+
+            <p class="token-label">Bearer token</p>
+            <code class="token-value" id="token">{{ new_token.token }}</code>
+
+            <div class="btn-row">
+              <button class="btn" type="button" id="copy-token">Copy Bearer Token</button>
+              <button class="btn btn-secondary" type="button" id="copy-source-id">Copy Source ID</button>
+            </div>
+
+            <p class="footer-note">
+              Store this credential securely. Do not share it or commit it to source control.
+            </p>
+          </div>
+
+          <h3 class="section-title">Ingestion configuration</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">HTTP method</div>
+              <div class="detail-value">POST</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Content type</div>
+              <div class="detail-value">application/json</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Authentication</div>
+              <div class="detail-value">Bearer token</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Ingestion endpoint</div>
+              <div class="detail-value break mono" id="ingestion-endpoint">{{ request.host_url }}api/ingest/{{ new_token.source_id }}</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" type="button" id="copy-endpoint">Copy Ingestion Endpoint</button>
+          </div>
+
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- CONNECTOR OVERVIEW -->
+      <section class="kpi-strip" style="--kpi-count: 4">
+        <div class="kpi">
+          <div class="kpi-label">Total connectors</div>
+          <div class="kpi-value">{{ sources | length }}</div>
+          <div class="kpi-note">Registered log sources</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Enabled</div>
+          <div class="kpi-value">{{ sources | selectattr('enabled') | list | length }}</div>
+          <div class="kpi-note">Currently accepting events</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Disabled</div>
+          <div class="kpi-value">{{ sources | rejectattr('enabled') | list | length }}</div>
+          <div class="kpi-note">Currently paused</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Events received</div>
+          <div class="kpi-value">
+            {% set ns = namespace(total=0) %}
+            {% for s in sources %}
+              {% set ns.total = ns.total + (s.events_received or 0) %}
+            {% endfor %}
+            {{ ns.total }}
+          </div>
+          <div class="kpi-note">Across registered sources</div>
+        </div>
+      </section>
+
+      <!-- ADD CONNECTOR -->
+      <section class="panel">
+        <div class="panel-head"><h2>Add a connector</h2><span class="meta">Each connector receives its own credential</span></div>
+        <div class="panel-body">
+          <p class="panel-intro">Register a new authorized machine or log source.</p>
+
+          <form method="post" action="/connectors/create" class="connector-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="field">
+              <span class="field-label">Source name</span>
+              <input type="text" name="name" maxlength="80" required placeholder="e.g. Ubuntu-Workstation">
+            </label>
+
+            <label class="field">
+              <span class="field-label">Source type</span>
+              <select name="source_type" required>
+                <option value="linux">Linux</option>
+                <option value="windows">Windows</option>
+                <option value="syslog">Syslog / Network Device</option>
+                <option value="api">Generic JSON API</option>
+              </select>
+            </label>
+
+            <button class="btn" type="submit">Create connector</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- REGISTERED CONNECTORS -->
+      <section class="panel">
+        <div class="panel-head"><h2>Registered sources</h2><span class="meta">Select a connector to inspect its details</span></div>
+
+        {% if sources %}
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Source</th><th>Type</th><th>Status</th><th>Last seen</th><th>Events</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {% for s in sources %}
+              <tr>
+                <td>
+                  <div class="cell-title">{{ s.name }}</div>
+                  <div class="cell-sub">ID: {{ s.id }}</div>
+                  <div class="cell-sub">Created: <time class="js-time">{{ s.created_at or '' }}</time></div>
+                </td>
+                <td><span class="badge badge-type">{{ s.source_type }}</span></td>
+                <td>
+                  {% if s.enabled %}
+                    <span class="badge badge-ok">Enabled</span>
+                  {% else %}
+                    <span class="badge badge-disabled">Disabled</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if s.last_seen %}
+                    <time class="js-time">{{ s.last_seen }}</time>
+                  {% else %}
+                    <span class="muted">Never connected</span>
+                  {% endif %}
+                </td>
+                <td class="mono">{{ s.events_received or 0 }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="toggleDetails('details-{{ s.id }}', this)">View Details</button>
+
+                    <form method="post" action="/connectors/{{ s.id }}/toggle">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-secondary btn-sm" type="submit">{% if s.enabled %}Disable{% else %}Enable{% endif %}</button>
+                    </form>
+
+                    <form method="post" action="/connectors/{{ s.id }}/revoke" onsubmit="return confirm('Revoke and remove this connector?')">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-danger btn-sm" type="submit">Revoke</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- EXPANDABLE CONNECTOR DETAIL SECTION -->
+              <tr id="details-{{ s.id }}" class="detail-row" hidden>
+                <td colspan="6">
+                  <div class="detail-wrap">
+                    <div class="detail-grid">
+                      <div class="detail-item"><div class="detail-label">Source ID</div><div class="detail-value">{{ s.id }}</div></div>
+                      <div class="detail-item"><div class="detail-label">Source name</div><div class="detail-value">{{ s.name }}</div></div>
+                      <div class="detail-item"><div class="detail-label">Source type</div><div class="detail-value">{{ s.source_type }}</div></div>
+                      <div class="detail-item"><div class="detail-label">Connector status</div><div class="detail-value">{% if s.enabled %}Enabled{% else %}Disabled{% endif %}</div></div>
+                      <div class="detail-item">
+                        <div class="detail-label">Created at</div>
+                        <div class="detail-value">{% if s.created_at %}<time class="js-time">{{ s.created_at }}</time>{% else %}Unknown{% endif %}</div>
+                      </div>
+                      <div class="detail-item">
+                        <div class="detail-label">Last event received</div>
+                        <div class="detail-value">{% if s.last_seen %}<time class="js-time">{{ s.last_seen }}</time>{% else %}Never connected{% endif %}</div>
+                      </div>
+                      <div class="detail-item"><div class="detail-label">Total events received</div><div class="detail-value">{{ s.events_received or 0 }}</div></div>
+                      <div class="detail-item"><div class="detail-label">Ingestion endpoint</div><div class="detail-value break mono">{{ request.host_url }}api/ingest/{{ s.id }}</div></div>
+                      <div class="detail-item"><div class="detail-label">Authentication method</div><div class="detail-value">Bearer token</div></div>
+                      <div class="detail-item"><div class="detail-label">Token visibility</div><div class="detail-value">Hidden after initial creation</div></div>
+                    </div>
+
+                    <div class="notice notice-warning">
+                      Existing bearer tokens cannot be reconstructed from their stored hashes.
+                      If a token is lost, implement a secure token rotation action in the backend.
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <h3>No connectors found</h3>
+          <p>Create your first connector using the form above.</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <div class="split">
+
+        <!-- AGENT SETUP -->
+        <section class="panel">
+          <div class="panel-head"><h2>Agent configuration</h2></div>
+          <div class="panel-body">
+            <p class="panel-intro">
+              Configure the authorized endpoint agent with the connector ID and the
+              bearer token generated during registration.
+            </p>
+
+            <div class="detail-grid">
+              <div class="detail-item"><div class="detail-label">HTTP method</div><div class="detail-value">POST</div></div>
+              <div class="detail-item"><div class="detail-label">Content type</div><div class="detail-value">application/json</div></div>
+              <div class="detail-item"><div class="detail-label">Authentication header</div><div class="detail-value break mono">Authorization: Bearer YOUR_SOURCE_TOKEN</div></div>
+            </div>
+
+            <details>
+              <summary>View sample ingestion request</summary>
+              <div class="details-content">
+<pre><code>POST /api/ingest/SOURCE_ID
+Authorization: Bearer YOUR_SOURCE_TOKEN
+Content-Type: application/json
+
+{
+  "event_type": "failed_login",
+  "message": "Failed password for user test from 203.0.113.10 port 22",
+  "timestamp": "2026-10-14T12:00:00Z",
+  "event_id": "unique-event-id"
+}</code></pre>
+              </div>
+            </details>
+
+            <p class="footer-note">
+              The sample IP is reserved for documentation. Use HTTPS for remote
+              ingestion and authorized sources only.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECURITY INFORMATION -->
+        <section class="panel">
+          <div class="panel-head"><h2>Security and credential management</h2></div>
+          <div class="panel-body">
+            <div class="detail-grid">
+              <div class="detail-item"><div class="detail-label">Credential isolation</div><div class="detail-value">Separate token per source</div></div>
+              <div class="detail-item"><div class="detail-label">Transport security</div><div class="detail-value">HTTPS recommended</div></div>
+              <div class="detail-item"><div class="detail-label">Token storage</div><div class="detail-value">Store token hashes server-side</div></div>
+              <div class="detail-item"><div class="detail-label">Revocation</div><div class="detail-value">Revoke compromised credentials</div></div>
+            </div>
+
+            <ul class="checklist">
+              <li>Never commit bearer tokens to source control.</li>
+              <li>Never expose tokens in query strings or application logs.</li>
+              <li>Protect connector management routes with authentication and CSRF validation.</li>
+              <li>Do not display a token again after its one-time creation view.</li>
+              <li>Restrict ingestion endpoints to authorized sources where practical.</li>
+            </ul>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+</div>
+
+<script>
+  // Expand or collapse a connector's detailed information.
+  function toggleDetails(id, button) {
+    const row = document.getElementById(id);
+
+    if (!row) return;
+
+    row.hidden = !row.hidden;
+    button.textContent = row.hidden ? "View Details" : "Hide Details";
+  }
+
+  // Clipboard helper.
+  async function copyText(value, button, originalLabel) {
+    try {
+      await navigator.clipboard.writeText(value);
+      button.textContent = "Copied!";
+      setTimeout(() => {
+        button.textContent = originalLabel;
+      }, 1800);
+    } catch (error) {
+      alert(
+        "Clipboard access failed. Select the value and copy it manually."
+      );
+    }
+  }
+
+  const copyTokenButton = document.getElementById("copy-token");
+
+  if (copyTokenButton) {
+    copyTokenButton.addEventListener("click", () => {
+      const token = document.getElementById("token").textContent.trim();
+      copyText(token, copyTokenButton, "Copy Bearer Token");
+    });
+  }
+
+  const copySourceButton = document.getElementById("copy-source-id");
+
+  if (copySourceButton) {
+    copySourceButton.addEventListener("click", () => {
+      const sourceId = document.getElementById("source-id").textContent.trim();
+      copyText(sourceId, copySourceButton, "Copy Source ID");
+    });
+  }
+
+  const copyEndpointButton = document.getElementById("copy-endpoint");
+
+  if (copyEndpointButton) {
+    copyEndpointButton.addEventListener("click", () => {
+      const endpoint = document.getElementById(
+        "ingestion-endpoint"
+      ).textContent.trim();
+
+      copyText(
+        endpoint,
+        copyEndpointButton,
+        "Copy Ingestion Endpoint"
+      );
+    });
+  }
+
+  // Format ISO timestamps in India Standard Time.
+  document.querySelectorAll("time.js-time").forEach((element) => {
+    const raw = element.textContent.trim();
+
+    if (!raw) {
+      element.textContent = "Unknown";
+      return;
+    }
+
+    const date = new Date(raw);
+
+    if (Number.isNaN(date.getTime())) {
+      // Keep the original backend value if it isn't parseable.
+      return;
+    }
+
+    element.dateTime = date.toISOString();
+
+    element.textContent = new Intl.DateTimeFormat("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true,
+      timeZone: "Asia/Kolkata",
+      timeZoneName: "short"
+    }).format(date);
+  });
+</script>
+
+</body>
+</html>

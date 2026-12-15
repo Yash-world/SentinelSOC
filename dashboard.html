@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- CSRF token required by Flask-WTF for PATCH/POST/PUT/DELETE requests -->
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Dashboard | SentinelSOC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="sidebar-brand" href="/dashboard"><svg class="brand-mark" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2.8 19.5 6v5.6c0 4.5-3.1 8.2-7.5 9.6C7.6 19.8 4.5 16.1 4.5 11.6V6L12 2.8Z"/><path d="M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4"/></svg><span>SentinelSOC</span></a>
+    <nav class="sidebar-nav" aria-label="Primary">
+      <div class="nav-group-title">Monitor</div>
+      <a href="/dashboard" class="nav-link is-active" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1"/><rect x="13.5" y="3.5" width="7" height="5" rx="1"/><rect x="13.5" y="11.5" width="7" height="9" rx="1"/><rect x="3.5" y="14.5" width="7" height="6" rx="1"/></svg><span>Dashboard</span></a><div class="nav-sub">
+        <a href="#alerts">Alerts</a>
+        <a href="#events">Events and analysis</a>
+        <a href="#iocs">Indicators</a>
+        <a href="#tickets">Tickets</a>
+      </div>
+      <a href="/input" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span>Submit event</span></a>
+      <div class="nav-group-title">Sources</div>
+      <a href="/connectors" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0V8zM12 17v4"/></svg><span>Log connectors</span></a>
+    </nav>
+    <div class="sidebar-foot"><a href="/logout" class="nav-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg><span>Sign out</span></a></div>
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>Security overview</h1>
+        <p>Alerts, events, indicators and incident tickets</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="engine-status">Detection engine online</span>
+        <button type="button" class="btn btn-secondary" onclick="loadDashboard()">Refresh</button>
+        <a href="/api/report.csv" class="btn btn-secondary">Export alerts (CSV)</a>
+        <a href="/input" class="btn">Add security event</a>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="kpi-strip" style="--kpi-count: 5">
+        <div class="kpi"><div class="kpi-label">Total alerts</div><div class="kpi-value stat-value" id="totalAlerts">0</div></div>
+        <div class="kpi is-critical"><div class="kpi-label">Critical</div><div class="kpi-value stat-value" id="criticalAlerts">0</div></div>
+        <div class="kpi is-high"><div class="kpi-label">High</div><div class="kpi-value stat-value" id="highAlerts">0</div></div>
+        <div class="kpi is-medium"><div class="kpi-label">Medium</div><div class="kpi-value stat-value" id="mediumAlerts">0</div></div>
+        <div class="kpi is-open"><div class="kpi-label">Open</div><div class="kpi-value stat-value" id="openAlerts">0</div></div>
+      </div>
+
+      <section class="panel" id="alerts">
+      <div class="panel-head"><h2>Security alerts</h2><span class="meta" id="alertCountText">Loading...</span></div>
+      <div class="table-scroll panel-scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Source IP</th><th>Rule</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody id="alertsTableBody">
+            <tr><td colspan="7" class="loading">Loading alerts...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+      <div class="split" id="events">
+
+        <section class="panel">
+          <div class="panel-head"><h2>Security events</h2><span class="meta">Recent activity</span></div>
+          <div id="eventsList" class="events-list">
+            <div class="loading">Loading events...</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Log analyzer</h2><span class="meta">Event intelligence</span></div>
+          <div class="metric-row">
+            <div class="metric"><div class="metric-label">Logs analyzed</div><div class="metric-value" id="logsAnalyzed">0</div></div>
+            <div class="metric"><div class="metric-label">Valid source IPs</div><div class="metric-value" id="validIPs">0</div></div>
+            <div class="metric"><div class="metric-label">Usernames found</div><div class="metric-value" id="usernamesFound">0</div></div>
+            <div class="metric"><div class="metric-label">Destination ports</div><div class="metric-value" id="destinationPorts">0</div></div>
+          </div>
+          <div id="logAnalysisBars">
+            <div class="empty">No log analysis data available.</div>
+          </div>
+        </section>
+
+      </div>
+
+      <section class="panel" id="iocs">
+        <div class="panel-head"><h2>Indicators of compromise</h2><span class="meta">Tracker summary and detected indicators</span></div>
+        <div class="ioc-strip">
+          <div class="ioc-count"><div class="label">Total IOC</div><div class="value" id="iocTotal">0</div></div>
+          <div class="ioc-count"><div class="label">IP address</div><div class="value" id="iocIP">0</div></div>
+          <div class="ioc-count"><div class="label">Domain</div><div class="value" id="iocDomain">0</div></div>
+          <div class="ioc-count"><div class="label">URL</div><div class="value" id="iocURL">0</div></div>
+          <div class="ioc-count"><div class="label">Email</div><div class="value" id="iocEmail">0</div></div>
+          <div class="ioc-count"><div class="label">Hashes</div><div class="value" id="iocHash">0</div></div>
+        </div>
+        <div class="table-scroll panel-scroll">
+          <table>
+            <thead><tr><th>ID</th><th>Type</th><th>Value</th><th>Source</th><th>Created</th></tr></thead>
+            <tbody id="iocTableBody">
+              <tr><td colspan="5" class="loading">Loading IOC data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="tickets">
+      <div class="panel-head"><h2>SOC ticket queue</h2><span class="meta">Incident response workflow</span></div>
+      <div class="table-scroll panel-scroll">
+        <table>
+          <thead><tr><th>Ticket</th><th>Title</th><th>Severity</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Created</th><th>Actions</th></tr></thead>
+          <tbody id="ticketsTableBody">
+            <tr><td colspan="8" class="loading">Loading tickets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+      <section class="panel" id="details">
+      <div class="panel-head"><h2>Recent alert details</h2><span class="meta">Latest detections</span></div>
+      <div class="table-scroll panel-scroll">
+        <table>
+          <thead><tr><th>Alert</th><th>Description</th><th>Source IP</th><th>Rule</th><th>MITRE ID</th><th>Severity</th></tr></thead>
+          <tbody id="alertDetailsBody">
+            <tr><td colspan="6" class="loading">Loading alert details...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    </main>
+
+  </div>
+</div>
+
+<script>
+
+    /* =========================================================
+       HELPERS
+    ========================================================= */
+
+    function escapeHTML(value) {
+
+        if (value === null || value === undefined) {
+            return "";
+        }
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+
+    function formatDate(value) {
+
+        if (!value) {
+            return "-";
+        }
+
+        try {
+
+            return new Date(value).toLocaleString();
+
+        } catch (error) {
+
+            return escapeHTML(value);
+
+        }
+    }
+
+
+    function severityBadge(severity) {
+
+        const value = String(severity || "LOW").toUpperCase();
+
+        let className = "badge-low";
+
+        if (value === "CRITICAL") {
+            className = "badge-critical";
+        }
+        else if (value === "HIGH") {
+            className = "badge-high";
+        }
+        else if (value === "MEDIUM") {
+            className = "badge-medium";
+        }
+
+        return `
+            <span class="badge ${className}">
+                ${escapeHTML(value)}
+            </span>
+        `;
+    }
+
+
+    function statusBadge(status) {
+
+        const value = String(status || "OPEN")
+            .toUpperCase();
+
+        let className = "badge-open";
+
+        if (value === "IN_PROGRESS") {
+            className = "badge-progress";
+        }
+        else if (value === "RESOLVED") {
+            className = "badge-resolved";
+        }
+        else if (value === "CLOSED") {
+            className = "badge-closed";
+        }
+
+        return `
+            <span class="badge ${className}">
+                ${escapeHTML(value.replace("_", " "))}
+            </span>
+        `;
+    }
+
+
+    async function fetchJSON(url, options = {}) {
+
+        const csrfToken =
+            document.querySelector(
+                'meta[name="csrf-token"]'
+            )?.getAttribute("content");
+
+        const method =
+            String(options.method || "GET").toUpperCase();
+
+        const headers = {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            ...(options.headers || {})
+        };
+
+        // Flask-WTF expects the CSRF token in this header
+        // for JavaScript state-changing requests.
+        if (
+            csrfToken &&
+            ["POST", "PUT", "PATCH", "DELETE"].includes(method)
+        ) {
+            headers["X-CSRFToken"] = csrfToken;
+        }
+
+        // Render/browser/proxy caches must never serve an old API response.
+        // Only GET/HEAD requests receive the cache-busting query parameter.
+        let requestURL = url;
+
+        if (method === "GET" || method === "HEAD") {
+            const separator = requestURL.includes("?") ? "&" : "?";
+            requestURL = `${requestURL}${separator}_ts=${Date.now()}`;
+        }
+
+        const response = await fetch(
+            requestURL,
+            {
+                ...options,
+                cache: method === "GET" || method === "HEAD"
+                    ? "no-store"
+                    : (options.cache || "default"),
+                headers: headers
+            }
+        );
+
+        if (!response.ok) {
+
+            let message =
+                `HTTP ${response.status} - ${response.statusText}`;
+
+            try {
+
+                const errorData =
+                    await response.json();
+
+                if (errorData.error) {
+                    message = errorData.error;
+                }
+
+                if (errorData.details) {
+                    message += `: ${errorData.details}`;
+                }
+
+            } catch (parseError) {
+                // Response was not JSON.
+            }
+
+            throw new Error(message);
+        }
+
+        return response.json();
+    }
+
+
+    /* =========================================================
+       SUMMARY
+    ========================================================= */
+
+    async function loadSummary() {
+
+        try {
+
+            const data = await fetchJSON("/api/summary");
+
+            document.getElementById("totalAlerts").textContent =
+                data.total || 0;
+
+            document.getElementById("criticalAlerts").textContent =
+                data.critical || 0;
+
+            document.getElementById("highAlerts").textContent =
+                data.high || 0;
+
+            document.getElementById("mediumAlerts").textContent =
+                data.medium || 0;
+
+            document.getElementById("openAlerts").textContent =
+                data.open || 0;
+
+        } catch (error) {
+
+            console.error("Summary error:", error);
+
+        }
+    }
+
+
+    /* =========================================================
+       ALERTS
+    ========================================================= */
+
+    async function loadAlerts() {
+
+        const tbody =
+            document.getElementById("alertsTableBody");
+
+        const detailBody =
+            document.getElementById("alertDetailsBody");
+
+        try {
+
+            const data = await fetchJSON("/api/alerts");
+
+            const alerts = Array.isArray(data)
+                ? data
+                : (data.alerts || []);
+
+            document.getElementById("alertCountText").textContent =
+                `${alerts.length} alert(s)`;
+
+
+            if (!alerts.length) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No security alerts found.
+                        </td>
+                    </tr>
+                `;
+
+                detailBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No alert details available.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+
+            tbody.innerHTML = alerts.map(alert => `
+
+                <tr>
+
+                    <td>
+                        ${escapeHTML(alert.id ?? alert.alert_id ?? "-")}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            alert.title ||
+                            alert.name ||
+                            "Security Alert"
+                        )}
+                    </td>
+
+                    <td>
+                        ${severityBadge(alert.severity)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            alert.source_ip || "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            alert.rule_name || "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${statusBadge(alert.status)}
+                    </td>
+
+                    <td>
+                        ${formatDate(
+                            alert.created_at ||
+                            alert.timestamp
+                        )}
+                    </td>
+
+                </tr>
+
+            `).join("");
+
+
+            detailBody.innerHTML = alerts
+                .slice(0, 15)
+                .map(alert => `
+
+                <tr>
+
+                    <td>
+                        ${escapeHTML(
+                            alert.title ||
+                            alert.name ||
+                            "Security Alert"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            alert.description || "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            alert.source_ip || "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            alert.rule_name || "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            alert.mitre_id || "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${severityBadge(alert.severity)}
+                    </td>
+
+                </tr>
+
+            `).join("");
+
+
+        } catch (error) {
+
+            console.error("Alerts error:", error);
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty error">
+                        Failed to load alerts.
+                    </td>
+                </tr>
+            `;
+
+        }
+    }
+
+
+    /* =========================================================
+       EVENTS
+    ========================================================= */
+
+    async function loadEvents() {
+
+        const container =
+            document.getElementById("eventsList");
+
+        try {
+
+            const data = await fetchJSON("/api/events");
+
+            const events = Array.isArray(data)
+                ? data
+                : (data.events || []);
+
+
+            if (!events.length) {
+
+                container.innerHTML = `
+                    <div class="empty">
+                        No security events found.
+                    </div>
+                `;
+
+                analyzeEvents([]);
+
+                return;
+            }
+
+
+            container.innerHTML = events
+                .slice(0, 20)
+                .map(event => `
+
+                <div class="event-item">
+
+                    <div class="event-title">
+
+                        ${escapeHTML(
+                            event.event_type ||
+                            event.type ||
+                            event.title ||
+                            "Security Event"
+                        )}
+
+                    </div>
+
+                    <div class="event-meta">
+
+                        Source:
+                        ${escapeHTML(
+                            event.source_ip ||
+                            event.src_ip ||
+                            "-"
+                        )}
+
+                        &nbsp; • &nbsp;
+
+                        User:
+                        ${escapeHTML(
+                            event.username ||
+                            event.user ||
+                            "-"
+                        )}
+
+                        &nbsp; • &nbsp;
+
+                        ${formatDate(
+                            event.created_at ||
+                            event.timestamp
+                        )}
+
+                    </div>
+
+                </div>
+
+            `).join("");
+
+
+            analyzeEvents(events);
+
+        } catch (error) {
+
+            console.error("Events error:", error);
+
+            container.innerHTML = `
+                <div class="empty error">
+                    Failed to load security events.
+                </div>
+            `;
+
+        }
+    }
+
+
+    /* =========================================================
+       LOG ANALYZER
+    ========================================================= */
+
+    function isValidIP(value) {
+
+        if (!value) {
+            return false;
+        }
+
+        const parts = String(value).split(".");
+
+        if (parts.length !== 4) {
+            return false;
+        }
+
+        return parts.every(part => {
+
+            const n = Number(part);
+
+            return (
+                part !== "" &&
+                Number.isInteger(n) &&
+                n >= 0 &&
+                n <= 255
+            );
+
+        });
+    }
+
+
+    function analyzeEvents(events) {
+
+        const usernames = new Set();
+        const ips = new Set();
+        const ports = new Set();
+        const logSources = {};
+        const eventTypes = {};
+        const suspicious = {};
+
+        const suspiciousWords = [
+            "failed",
+            "attack",
+            "malware",
+            "suspicious",
+            "brute",
+            "unauthorized",
+            "blocked",
+            "denied",
+            "sql",
+            "xss"
+        ];
+
+
+        events.forEach(event => {
+
+            const ip =
+                event.source_ip ||
+                event.src_ip;
+
+            if (isValidIP(ip)) {
+                ips.add(ip);
+            }
+
+
+            const username =
+                event.username ||
+                event.user;
+
+            if (username) {
+                usernames.add(username);
+            }
+
+
+            const port =
+                event.destination_port ||
+                event.dest_port ||
+                event.port;
+
+            if (port) {
+                ports.add(port);
+            }
+
+
+            const source =
+                event.log_source ||
+                event.source ||
+                "Unknown";
+
+            logSources[source] =
+                (logSources[source] || 0) + 1;
+
+
+            const type =
+                event.event_type ||
+                event.type ||
+                "Unknown";
+
+            eventTypes[type] =
+                (eventTypes[type] || 0) + 1;
+
+
+            const text =
+                JSON.stringify(event).toLowerCase();
+
+            suspiciousWords.forEach(word => {
+
+                if (text.includes(word)) {
+
+                    suspicious[word] =
+                        (suspicious[word] || 0) + 1;
+
+                }
+
+            });
+
+        });
+
+
+        document.getElementById("logsAnalyzed").textContent =
+            events.length;
+
+        document.getElementById("validIPs").textContent =
+            ips.size;
+
+        document.getElementById("usernamesFound").textContent =
+            usernames.size;
+
+        document.getElementById("destinationPorts").textContent =
+            ports.size;
+
+
+        const container =
+            document.getElementById("logAnalysisBars");
+
+        container.innerHTML = "";
+
+
+        renderBars(
+            container,
+            "Log Sources",
+            logSources
+        );
+
+        renderBars(
+            container,
+            "Event Types",
+            eventTypes
+        );
+
+        renderBars(
+            container,
+            "Suspicious Keywords",
+            suspicious
+        );
+
+
+        if (!container.innerHTML) {
+
+            container.innerHTML = `
+                <div class="empty">
+                    No analysis data available.
+                </div>
+            `;
+
+        }
+    }
+
+
+    function renderBars(container, title, values) {
+
+        const entries = Object.entries(values)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 8);
+
+
+        if (!entries.length) {
+            return;
+        }
+
+
+        const max =
+            Math.max(...entries.map(item => item[1]));
+
+
+        const titleElement =
+            document.createElement("div");
+
+        titleElement.style.margin =
+            "18px 0 10px";
+
+        titleElement.style.fontSize =
+            "12px";
+
+        titleElement.style.color =
+            "#8995a7";
+
+        titleElement.textContent = title;
+
+        container.appendChild(titleElement);
+
+
+        entries.forEach(([label, value]) => {
+
+            const row =
+                document.createElement("div");
+
+            row.className = "bar-row";
+
+
+            const percentage =
+                max > 0
+                    ? (value / max) * 100
+                    : 0;
+
+
+            row.innerHTML = `
+
+                <div class="bar-label">
+
+                    <span>
+                        ${escapeHTML(label)}
+                    </span>
+
+                    <span>
+                        ${value}
+                    </span>
+
+                </div>
+
+                <div class="bar">
+
+                    <div
+                        class="bar-fill"
+                        style="width: ${percentage}%"
+                    ></div>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(row);
+
+        });
+
+    }
+
+
+    /* =========================================================
+       IOC
+    ========================================================= */
+
+    async function loadIOCSummary() {
+
+        try {
+
+            const data =
+                await fetchJSON("/api/iocs/summary");
+
+            // /api/iocs/summary returns a normalized object:
+            // { total, ip, domain, url, email, md5, sha1, sha256 }
+            document.getElementById("iocTotal").textContent =
+                Number(data.total || 0);
+
+            document.getElementById("iocIP").textContent =
+                Number(data.ip || 0);
+
+            document.getElementById("iocDomain").textContent =
+                Number(data.domain || 0);
+
+            document.getElementById("iocURL").textContent =
+                Number(data.url || 0);
+
+            document.getElementById("iocEmail").textContent =
+                Number(data.email || 0);
+
+            document.getElementById("iocHash").textContent =
+                Number(data.md5 || 0) +
+                Number(data.sha1 || 0) +
+                Number(data.sha256 || 0);
+
+        } catch (error) {
+
+            console.error(
+                "IOC summary error:",
+                error
+            );
+
+        }
+    }
+
+
+    async function loadIOCs() {
+
+        const tbody =
+            document.getElementById("iocTableBody");
+
+        try {
+
+            const data =
+                await fetchJSON("/api/iocs");
+
+            const iocs = Array.isArray(data)
+                ? data
+                : (data.iocs || []);
+
+
+            if (!iocs.length) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No indicators of compromise found.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+
+            tbody.innerHTML = iocs
+                .slice(0, 50)
+                .map(ioc => `
+
+                <tr>
+
+                    <td>
+                        ${escapeHTML(
+                            ioc.ioc_id || ioc.id || "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            ioc.ioc_type || ioc.type || "Unknown"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            ioc.value || "-"
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            ioc.source || "Local IOC Tracker"
+                        )}
+                    </td>
+
+                    <td>
+                        ${formatDate(
+                            ioc.created_at || ioc.first_seen
+                        )}
+                    </td>
+
+                </tr>
+
+            `).join("");
+
+
+        } catch (error) {
+
+            console.error(
+                "IOC error:",
+                error
+            );
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty error">
+                        Failed to load IOC data.
+                    </td>
+                </tr>
+            `;
+
+        }
+    }
+
+
+    /* =========================================================
+       TICKETS
+    ========================================================= */
+
+    function priorityBadge(priority) {
+
+        const value =
+            String(priority || "MEDIUM")
+                .toUpperCase();
+
+        return `
+            <span class="badge badge-${(
+                value === "CRITICAL"
+                    ? "critical"
+                    : value === "HIGH"
+                        ? "high"
+                        : value === "LOW"
+                            ? "low"
+                            : "medium"
+            )}">
+                ${escapeHTML(value)}
+            </span>
+        `;
+    }
+
+
+    async function loadTickets() {
+
+        const tbody = document.getElementById("ticketsTableBody");
+
+        if (!tbody) {
+            return;
+        }
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="loading">
+                    Loading tickets...
+                </td>
+            </tr>
+        `;
+
+        try {
+            const result = await fetchJSON("/api/tickets");
+            const tickets = Array.isArray(result)
+                ? result
+                : (Array.isArray(result.items) ? result.items : []);
+
+            if (tickets.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty">
+                            No SOC tickets found.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = tickets.map(ticket => {
+                const created = ticket.created_at
+                    ? new Date(ticket.created_at).toLocaleString()
+                    : "-";
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHTML(ticket.ticket_id || `#${ticket.id}`)}</strong></td>
+                        <td>${escapeHTML(ticket.title || "Security Incident")}</td>
+                        <td>${severityBadge(ticket.severity)}</td>
+                        <td>${priorityBadge(ticket.priority)}</td>
+                        <td>${ticketStatusSelect(ticket)}</td>
+                        <td>${escapeHTML(ticket.assignee || "-")}</td>
+                        <td>${escapeHTML(created)}</td>
+                        <td>
+                            <button type="button" class="ticket-action" onclick="viewTicket(${Number(ticket.id)})">
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+        } catch (error) {
+            console.error("Ticket loading failed:", error);
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty error">
+                        Failed to load tickets.
+                    </td>
+                </tr>
+            `;
+        }
+    }
+
+
+    function ticketStatusSelect(ticket) {
+
+        const status =
+            String(ticket.status || "OPEN")
+                .toUpperCase();
+
+
+        return `
+
+            <select
+                onchange="updateTicketStatus(
+                    ${ticket.id},
+                    this.value
+                )"
+            >
+
+                <option value="OPEN"
+                    ${status === "OPEN" ? "selected" : ""}>
+                    OPEN
+                </option>
+
+                <option value="IN_PROGRESS"
+                    ${status === "IN_PROGRESS" ? "selected" : ""}>
+                    IN PROGRESS
+                </option>
+
+                <option value="RESOLVED"
+                    ${status === "RESOLVED" ? "selected" : ""}>
+                    RESOLVED
+                </option>
+
+                <option value="CLOSED"
+                    ${status === "CLOSED" ? "selected" : ""}>
+                    CLOSED
+                </option>
+
+            </select>
+
+        `;
+    }
+
+
+    async function updateTicketStatus(ticketId, status) {
+
+        const newStatus =
+            String(status || "").trim().toUpperCase();
+
+        const allowedStatuses = [
+            "OPEN",
+            "IN_PROGRESS",
+            "RESOLVED",
+            "CLOSED"
+        ];
+
+        if (!allowedStatuses.includes(newStatus)) {
+
+            alert(
+                "Invalid ticket status selected."
+            );
+
+            await loadTickets();
+
+            return;
+        }
+
+        try {
+
+            const data =
+                await fetchJSON(
+                    `/api/tickets/${ticketId}`,
+                    {
+                        method: "PATCH",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            status: newStatus
+                        })
+                    }
+                );
+
+            if (!data || data.success !== true) {
+
+                throw new Error(
+                    data?.error ||
+                    "Server did not confirm the status update."
+                );
+            }
+
+            await loadTickets();
+            await loadSummary();
+
+        } catch (error) {
+
+            console.error(
+                "Ticket status update failed:",
+                error
+            );
+
+            alert(
+                error.message ||
+                "Failed to update ticket status."
+            );
+
+            // Restore the value actually stored in the database.
+            await loadTickets();
+        }
+    }
+
+
+    let activeTicketId = null;
+
+    function ticketDetail(label, value) {
+        return `
+            <div class="ticket-detail-item">
+                <div class="ticket-detail-label">${escapeHTML(label)}</div>
+                <div class="ticket-detail-value">${escapeHTML(value || "-")}</div>
+            </div>
+        `;
+    }
+
+    function openTicketModal(ticket) {
+        activeTicketId = ticket.id;
+
+        document.getElementById("ticketModalTitle").textContent =
+            ticket.ticket_id || `Ticket #${ticket.id}`;
+
+        document.getElementById("ticketModalSubtitle").textContent =
+            ticket.title || "SOC Incident Ticket";
+
+        document.getElementById("ticketDetailGrid").innerHTML = [
+            ticketDetail("Severity", ticket.severity),
+            ticketDetail("Priority", ticket.priority),
+            ticketDetail("Status", ticket.status),
+            ticketDetail("Assignee", ticket.assignee),
+            ticketDetail("Source IP", ticket.source_ip),
+            ticketDetail("Rule", ticket.rule_name),
+            ticketDetail("MITRE ATT&CK", ticket.mitre_id),
+            ticketDetail("Description", ticket.description)
+        ].join("");
+
+        document.getElementById("ticketResponseInput").value =
+            ticket.resolution || "";
+
+        const modal = document.getElementById("ticketResponseModal");
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeTicketModal() {
+        const modal = document.getElementById("ticketResponseModal");
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+        activeTicketId = null;
+    }
+
+    async function saveTicketResponse() {
+        if (!activeTicketId) {
+            return;
+        }
+
+        const responseText =
+            document.getElementById("ticketResponseInput").value.trim();
+
+        const button =
+            document.getElementById("saveTicketResponseBtn");
+
+        button.disabled = true;
+        button.textContent = "Saving...";
+
+        try {
+            // Keep the current status while saving the response.
+            const currentTicket = await fetchJSON(
+                `/api/tickets/${activeTicketId}`
+            );
+
+            const data = await fetchJSON(
+                `/api/tickets/${activeTicketId}`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        status: String(currentTicket.status || "OPEN").toUpperCase(),
+                        resolution: responseText
+                    })
+                }
+            );
+
+            if (!data || data.success !== true) {
+                throw new Error(
+                    data?.error || "Server did not confirm the response update."
+                );
+            }
+
+            openTicketModal(data.ticket);
+            await loadTickets();
+
+            alert("Response saved successfully.");
+
+        } catch (error) {
+            console.error("Ticket response save failed:", error);
+            alert(
+                error.message ||
+                "Failed to save the response."
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = "Save Response";
+        }
+    }
+
+    async function viewTicket(ticketId) {
+        try {
+            const ticket = await fetchJSON(
+                `/api/tickets/${ticketId}`
+            );
+
+            openTicketModal(ticket);
+
+        } catch (error) {
+            console.error("View ticket error:", error);
+            alert("Failed to load ticket.");
+        }
+    }
+
+    function downloadTicketPDF(ticketId) {
+        window.open(
+            `/api/tickets/${ticketId}/pdf`,
+            "_blank"
+        );
+    }
+
+    function downloadCurrentTicketPDF() {
+        if (activeTicketId) {
+            downloadTicketPDF(activeTicketId);
+        }
+    }
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeTicketModal();
+        }
+    });
+
+    document.addEventListener("click", function (event) {
+        const modal = document.getElementById("ticketResponseModal");
+        if (event.target === modal) {
+            closeTicketModal();
+        }
+    });
+
+
+    /* =========================================================
+       MAIN DASHBOARD
+    ========================================================= */
+
+    let dashboardRefreshRunning = false;
+    let dashboardRefreshTimer = null;
+
+    async function loadDashboard() {
+
+        // Do not start another full refresh while the previous one is still
+        // loading. This avoids race conditions where an older API response
+        // overwrites a newer response.
+        if (dashboardRefreshRunning) {
+            return;
+        }
+
+        dashboardRefreshRunning = true;
+
+        try {
+
+            await Promise.allSettled([
+
+                loadSummary(),
+
+                loadAlerts(),
+
+                loadEvents(),
+
+                loadIOCSummary(),
+
+                loadIOCs(),
+
+                loadTickets()
+
+            ]);
+
+        } finally {
+
+            dashboardRefreshRunning = false;
+
+        }
+
+    }
+
+
+    function startDashboard() {
+
+        loadDashboard();
+
+        if (dashboardRefreshTimer) {
+            clearInterval(dashboardRefreshTimer);
+        }
+
+        dashboardRefreshTimer = setInterval(
+            loadDashboard,
+            10000
+        );
+
+    }
+
+
+    // Force a completely fresh dashboard when the browser restores a page
+    // from its back/forward cache.
+    window.addEventListener("pageshow", function () {
+        loadDashboard();
+    });
+
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        startDashboard
+    );
+
+</script>
+
+<div id="ticketResponseModal" class="ticket-modal" aria-hidden="true">
+  <div class="ticket-modal-card" role="dialog" aria-modal="true" aria-labelledby="ticketModalTitle">
+    <div class="ticket-modal-header">
+      <div>
+        <div id="ticketModalTitle" class="ticket-modal-title">SOC Ticket</div>
+        <div id="ticketModalSubtitle" class="ticket-modal-subtitle">Incident response</div>
+      </div>
+      <button type="button" class="ticket-modal-close" onclick="closeTicketModal()" aria-label="Close">&times;</button>
+    </div>
+
+    <div id="ticketDetailGrid" class="ticket-detail-grid"></div>
+
+    <label class="ticket-response-label" for="ticketResponseInput">Response and investigation notes</label>
+    <textarea
+      id="ticketResponseInput"
+      maxlength="10000"
+      placeholder="Describe what you investigated, what you found, and what action you took..."
+    ></textarea>
+
+    <div class="ticket-modal-actions">
+      <button type="button" class="ticket-action" onclick="closeTicketModal()">Cancel</button>
+      <button type="button" class="ticket-save-btn" id="saveTicketResponseBtn" onclick="saveTicketResponse()">Save Response</button>
+      <button type="button" class="ticket-action pdf-btn" onclick="downloadCurrentTicketPDF()">Download PDF</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
