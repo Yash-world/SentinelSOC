@@ -75,6 +75,15 @@ SentinelSOC/
 │   ├── linux_collector.py        # Linux log forwarder (Python 3, standard library only)
 │   └── windows_collector.py      # Windows Event Log forwarder (Python + pywin32)
 ├── app/
+│   ├── static/
+│   │   └── css/
+│   │       ├── auth.css
+│   │       ├── base.css
+│   │       ├── connectors.css
+│   │       ├── dashboard.css
+│   │       ├── input.css
+│   │       ├── shell.css
+│   │       └── theme.css
 │   ├── __init__.py               # App factory, config, rate limiter, CSRF
 │   ├── auth.py                   # Register / login / logout
 │   ├── connectors.py             # Connector management + /api/ingest endpoint
@@ -85,14 +94,26 @@ SentinelSOC/
 │   ├── routes.py                 # Pages + REST API
 │   ├── threat_intel.py           # Threat feed matching
 │   └── ticketing.py              # Tickets + PDF export
-├── data/threat_intel.json        # Local sample threat feed
-├── docs/screenshots/             # Images used in this README
-├── templates/                    # login, register, input, dashboard, connectors
-├── tests/                        # pytest suite
-├── run.py                        # Entry point
-├── requirements.txt
+├── data/
+│   └── threat_intel.json         # Local sample threat feed
+├── templates/
+│   ├── connectors.html
+│   ├── dashboard.html
+│   ├── input.html
+│   ├── login.html
+│   └── register.html
+├── tests/
+│   ├── test_detection.py
+│   ├── test_iocs_tracker.py
+│   ├── test_linux_collector.py
+│   ├── test_log_analyzer.py
+│   └── test_windows_collector.py
+├── .env.example                  # Sample environment variables
+├── .gitignore
 ├── pytest.ini
-└── .env.example
+├── Readme.md
+├── requirements.txt
+└── run.py                        # Entry point
 ```
 
 ## Quick start
